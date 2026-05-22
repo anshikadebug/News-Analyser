@@ -1,0 +1,62 @@
+<main class="shell">
+  <section class="hero">
+    <p class="eyebrow">News credibility checker</p>
+    <h1>News Analyser</h1>
+    <p class="subtitle">Paste a news article link to estimate whether it looks reliable, suspicious, or needs verification.</p>
+
+    <form class="search-box" (ngSubmit)="analyseLink()">
+      <input
+        type="text"
+        placeholder="https://example.com/news/article"
+        [ngModel]="newsUrl()"
+        (ngModelChange)="updateNewsUrl($event)"
+        name="newsUrl"
+      >
+      <button type="submit" [disabled]="isLoading()">
+        {{ isLoading() ? 'Analysing...' : 'Analyse Link' }}
+      </button>
+    </form>
+
+    <p class="note">This project gives a risk estimate. It cannot prove truth by itself.</p>
+  </section>
+
+  <section class="message error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </section>
+
+  <section class="result" *ngIf="result() as article">
+    <div class="result-header">
+      <div>
+        <p class="source">{{ article.hostname }}</p>
+        <h2>{{ article.title }}</h2>
+      </div>
+      <div class="score" [class]="verdictClass(article.verdict)">
+        <span>{{ article.verdict }}</span>
+        <strong>{{ article.riskScore }}%</strong>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <article>
+        <span>Confidence</span>
+        <strong>{{ article.confidence }}</strong>
+      </article>
+      <article>
+        <span>Checked URL</span>
+        <a [href]="article.url" target="_blank" rel="noreferrer">Open article</a>
+      </article>
+    </div>
+
+    <div class="details">
+      <h3>Why this result?</h3>
+      <ul>
+        <li *ngFor="let reason of article.reasons">{{ reason }}</li>
+      </ul>
+    </div>
+
+    <div class="preview">
+      <h3>Readable text preview</h3>
+      <p>{{ article.preview }}</p>
+    </div>
+  </section>
+</main>
